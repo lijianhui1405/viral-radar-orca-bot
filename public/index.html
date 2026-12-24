@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>一人爆款工作台 · 自动爆款监控雷达 MVP</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f8f9fa;
+      --bg-elev: #ffffff;
+      --border: #dadce0;
+      --border-soft: #e8eaed;
+      --text: #1a1d23;
+      --text-muted: #5f6368;
+      --blue: #1a73e8;
+      --blue-bg: #eef4ff;
+      --green: #188038;
+      --green-bg: #e6f4ea;
+      --amber: #b06000;
+      --amber-bg: #fef7e0;
+      --red: #c5221f;
+      --red-bg: #fce8e6;
+      --purple: #7627bb;
+      --purple-bg: #f3e8fd;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .top-stripe {
+      position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 100;
+      background: linear-gradient(90deg, #1a73e8 0% 25%, #188038 25% 50%, #f9ab00 50% 75%, #d93025 75% 100%);
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 244px; flex-shrink: 0;
+      background: var(--bg-subtle); border-right: 1px solid var(--border-soft);
+      padding: 22px 14px 18px; display: flex; flex-direction: column;
+      position: fixed; top: 4px; bottom: 0; left: 0;
+    }
+    .brand { padding: 4px 10px 16px; border-bottom: 1px solid var(--border-soft); margin-bottom: 14px; }
+    .brand-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .safe-pill {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 9px;
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--green-bg); color: var(--green); border: 1px solid #ceead6;
+    }
+    .nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--text-muted); font-size: 13.5px;
+      font-weight: 500; cursor: pointer; text-align: left; transition: all 0.12s;
+    }
+    .nav-btn:hover { background: #fff; color: var(--text); }
+    .nav-btn.active { background: var(--blue-bg); color: var(--blue); border-color: #d2e3fc; font-weight: 700; }
+    .nav-pill {
+      font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 999px;
+      background: #e8eaed; color: var(--text-muted);
+    }
+    .nav-btn.active .nav-pill { background: #d2e3fc; color: var(--blue); }
+
+    .sidebar-foot { border-top: 1px solid var(--border-soft); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .stat-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+    }
+    .stat-box-label { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+    .stat-box-val { font-family: var(--mono); font-size: 17px; font-weight: 700; margin-top: 3px; }
+    .sync-link { color: var(--blue); cursor: pointer; font-weight: 600; font-size: 11px; border: none; background: none; }
+    .sync-link:hover { text-decoration: underline; }
+    .owner-tag { color: var(--text-muted); font-size: 11px; padding: 0 2px; }
+
+    /* Main */
+    .main {
+      margin-left: 244px; flex: 1; padding: 26px 34px 56px; max-width: 1360px; width: 100%;
+    }
+    .page-head {
+      display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; gap: 16px; flex-wrap: wrap;
+    }
+    .page-eyebrow {
+      font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--text-muted); text-transform: uppercase;
+    }
+    .page-title { font-size: 23px; font-weight: 800; letter-spacing: -0.02em; margin-top: 2px; }
+    .head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 8px;
+      border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: all 0.12s; text-decoration: none; white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-subtle); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #1557b0; }
+    .btn-green { background: var(--green-bg); border-color: #a8dab5; color: var(--green); }
+    .btn-green:hover { background: #d7f0dd; }
+    .btn-purple { background: var(--purple-bg); border-color: #d7aefb; color: var(--purple); }
+    .btn-purple:hover { background: #ead6fc; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-danger { color: var(--red); border-color: #f5c2c0; background: #fff; }
+    .btn-danger:hover { background: var(--red-bg); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 18px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .kpi-num { font-family: var(--mono); font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; margin-bottom: 16px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .card-sub { font-size: 12px; color: var(--text-muted); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; border: 1px solid var(--border-soft);
+      background: var(--bg-subtle); color: var(--text-muted); white-space: nowrap;
+    }
+    .badge.blue { background: var(--blue-bg); color: var(--blue); border-color: #d2e3fc; }
+    .badge.green { background: var(--green-bg); color: var(--green); border-color: #ceead6; }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); border-color: #fde293; }
+    .badge.red { background: var(--red-bg); color: var(--red); border-color: #fad2cf; }
+    .badge.purple { background: var(--purple-bg); color: var(--purple); border-color: #d7aefb; }
+
+    /* Radar Control Deck */
+    .deck-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .deck-box {
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 70%);
+      border: 1px solid #d2e3fc; border-radius: 12px; padding: 15px 17px;
+    }
+    .deck-box.fx {
+      background: linear-gradient(180deg, #faf7ff 0%, #ffffff 70%);
+      border-color: #e4cffc;
+    }
+    .field-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; display: block; }
+    .text-input, .select-input {
+      width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; font-family: var(--sans); background: #fff; color: var(--text);
+    }
+    .text-input:focus, .select-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,115,232,0.1); }
+    .plat-toggle-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+    .plat-toggle {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: #fff; font-size: 12px; font-weight: 600;
+      color: var(--text-muted); cursor: pointer; transition: all 0.12s;
+    }
+    .plat-toggle.on { background: var(--blue-bg); border-color: #a8c7fa; color: var(--blue); }
+    .plat-toggle .price { font-family: var(--mono); font-size: 10.5px; opacity: 0.8; }
+    .sched-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .sched-row select, .sched-row input { width: auto; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 14px; padding: 10px 14px; background: var(--bg-subtle);
+      border: 1px solid var(--border-soft); border-radius: 10px;
+    }
+    .pill-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .filter-pill {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .filter-pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* Radar Feed Cards */
+    .radar-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .radar-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 15px 16px;
+      display: flex; flex-direction: column; gap: 9px; transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    .radar-card:hover { border-color: #aecbfa; box-shadow: 0 4px 18px rgba(26, 29, 35, 0.06); }
+    .radar-card.tier-viral { border-left: 4px solid #d93025; }
+    .radar-card.tier-trending { border-left: 4px solid #f9ab00; }
+    .radar-card.tier-normal { border-left: 4px solid #34a853; }
+    .rc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .rc-badges { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .rc-author { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rc-author strong { color: var(--text); }
+    .rc-title { font-size: 14.5px; font-weight: 700; line-height: 1.4; color: var(--text); word-break: break-word; }
+    .rc-text { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+    .rc-article-box {
+      padding: 8px 10px; border-radius: 8px; background: var(--blue-bg); border: 1px solid #d2e3fc;
+      font-size: 12px; color: #174ea6;
+    }
+    .rc-metrics {
+      display: flex; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border-radius: 8px;
+      background: var(--bg-subtle); font-family: var(--mono); font-size: 11.5px; color: var(--text);
+    }
+    .rc-metrics span b { color: var(--text-muted); font-weight: 500; font-family: var(--sans); margin-right: 3px; }
+    .rc-delta {
+      font-family: var(--mono); font-size: 11.5px; color: var(--green); font-weight: 700;
+      background: var(--green-bg); padding: 4px 9px; border-radius: 6px; display: inline-flex; gap: 8px; align-self: flex-start;
+    }
+    .rc-actions {
+      margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border-soft);
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+
+    /* Kanban & Full-Link Pipeline */
+    .funnel-bar {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .funnel-step {
+      background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .funnel-step-lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .funnel-step-num { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--text); }
+    .kanban { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; }
+    .kanban-col { background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 11px; min-height: 280px; }
+    .kanban-col-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; }
+    .task-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 11px 11px; margin-bottom: 9px; }
+    .task-title { font-size: 13px; font-weight: 700; line-height: 1.4; }
+    .task-meta { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+    .task-note { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; word-break: break-word; }
+    .task-eval-chip {
+      margin-top: 6px; padding: 5px 8px; border-radius: 6px; background: var(--blue-bg); color: #174ea6;
+      font-size: 11px; line-height: 1.4;
+    }
+    .task-actions { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border-soft); flex-wrap: wrap; }
+
+    /* Benchmarks & Ledger */
+    .parse-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bm-layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; margin-top: 10px; }
+    video { width: 100%; border-radius: 8px; background: #000; display: block; border: 1px solid var(--border); }
+    .shot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .shot-item { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; }
+    .shot-item img { width: 100%; height: 92px; object-fit: cover; display: block; }
+    .shot-body { padding: 7px 9px; font-size: 11.5px; }
+
+    .acc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 18px; }
+    .acc-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
+    .acc-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 12px; background: var(--bg-subtle); border-radius: 8px; }
+    .acc-stat-lbl { font-size: 10.5px; color: var(--text-muted); }
+    .acc-stat-val { font-family: var(--mono); font-size: 13px; font-weight: 700; margin-top: 2px; }
+    .acc-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--border-soft); }
+    .ledger-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+    .ledger-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .ledger-table th, .ledger-table td { padding: 8px 9px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    .ledger-table th { font-size: 11px; color: var(--text-muted); font-weight: 700; background: var(--bg-subtle); white-space: nowrap; }
+    .ledger-table td.num { font-family: var(--mono); font-weight: 700; text-align: right; white-space: nowrap; }
+
+    /* Modal & Toast */
+    .modal-bg { position: fixed; inset: 0; background: rgba(26,29,35,0.52); z-index: 200; display: none; align-items: center; justify-content: center; padding: 24px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; border-radius: 12px; padding: 20px 22px; width: 100%; max-width: 680px; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row { margin-bottom: 11px; }
+    .form-row label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .form-row input, .form-row select, .form-row textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-family: var(--sans); }
+    pre.prompt-box { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; line-height: 1.55; max-height: 300px; overflow-y: auto; }
+    .toast { position: fixed; bottom: 20px; right: 24px; z-index: 300; background: #1a1d23; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; display: none; box-shadow: 0 6px 24px rgba(0,0,0,0.2); max-width: 440px; }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); }
+    .empty-state { padding: 36px 20px; text-align: center; color: var(--text-muted); background: var(--bg-subtle); border-radius: 10px; border: 1px dashed var(--border); grid-column: 1 / -1; }
+
+    @media (max-width: 1180px) {
+      .kpi-grid, .kanban { grid-template-columns: repeat(2, 1fr); }
+      .deck-grid, .radar-grid, .ledger-grid, .acc-grid, .bm-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-stripe"></div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title">一人爆款工作台</div>
+      <div class="brand-sub">自动爆款监控雷达 · MVP</div>
+      <div class="safe-pill">🛡 零 Cookie · 零主号风控</div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="radar">
+        <span>爆款监控雷达</span><span class="nav-pill" id="pill-radar">0</span>
+      </button>
+      <button class="nav-btn" data-tab="benchmarks">
+        <span>爆款对标与拆解</span><span class="nav-pill" id="pill-bm">0</span>
+      </button>
+      <button class="nav-btn" data-tab="pipeline">
+        <span>选题→测评→复刻链路</span><span class="nav-pill" id="pill-tasks">0</span>
+      </button>
+      <button class="nav-btn" data-tab="accounts">
+        <span>账号管理 & 双账本</span><span class="nav-pill" id="pill-acc">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="stat-box">
+        <div class="stat-box-label">
+          <span>Glasser 雷达累计实付</span>
+          <a class="sync-link hidden" id="sb-task-link" target="_blank">溯源 ↗</a>
+        </div>
+        <div class="stat-box-val" id="sb-glasser-usd" style="color:var(--green);">$0.0000</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label">
+          <span>popost 可用算力</span>
+          <button class="sync-link" id="btn-sync-popost">实时同步</button>
+        </div>
+        <div class="stat-box-val" id="sb-popost-credits">—</div>
+      </div>
+      <div class="owner-tag" id="sb-owner">@GeekCatX · Antigravity MVP</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- TAB 1: VIRAL RADAR -->
+    <section id="tab-radar">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">AUTO VIRAL RADAR · GLASSER + FXTWITTER + POPOST</div>
+          <h1 class="page-title">自动爆款监控雷达</h1>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="btn-copy-radar-prompt">复制雷达 Prompt</button>
+          <a class="btn" href="/api/radar/export.csv">导出 CSV</a>
+          <button class="btn btn-primary" id="btn-run-scan">立即全网巡检 (<span id="btn-est-usd">$0.00</span>)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">全网监控命中 / 新增</div>
+          <div class="kpi-num" id="kpi-radar-total">0</div>
+          <div class="kpi-sub" id="kpi-radar-new">等待首次巡检</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">优先抢做信号（爆款 / 起量）</div>
+          <div class="kpi-num" id="kpi-radar-hot" style="color:var(--red);">0 / 0</div>
+          <div class="kpi-sub">基于流速 + 破圈倍率 + 48h 新鲜度</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">单次预估 / 累计实付</div>
+          <div class="kpi-num" id="kpi-radar-cost" style="color:var(--green);">$0.0000</div>
+          <div class="kpi-sub" id="kpi-radar-monthly">每日自动监控月成本约 $0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">定时自动监控状态</div>
+          <div class="kpi-num" id="kpi-sched-status" style="font-size:18px;">手动待命</div>
+          <div class="kpi-sub" id="kpi-sched-sub">预算上限 $0.05 / 次 · 零账号风控</div>
+        </div>
+      </div>
+
+      <!-- Control Deck -->
+      <div class="deck-grid">
+        <div class="deck-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:14px;">多平台监控规则（Glasser 服务端代查 · 零 Cookie）</strong>
+            <span class="badge blue" id="cli-status-badge">检测本机模式…</span>
+          </div>
+          <label class="field-label">监控赛道关键词（逗号分隔，建议 1–3 个核心词控制预算）</label>
+          <input class="text-input" id="cfg-keywords" placeholder="例如：AI Agent, Claude Code, AI video" />
+
+          <label class="field-label" style="margin-top:9px;">监控平台开关（勾选用于下次巡检；筛选下方列表请点下方平台分类 Tab）</label>
+          <div class="plat-toggle-grid" id="cfg-platforms"></div>
+
+          <div class="sched-row">
+            <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="cfg-sched-on" /> 开启分平台智能定时巡检
+            </label>
+            <span style="font-size:12px;color:var(--text-muted);">单次预算上限 $</span>
+            <input class="text-input mono" id="cfg-max-usd" style="width:74px;padding:5px 8px;font-size:12px;" value="0.05" />
+            <button class="btn btn-sm" id="btn-lifecycle-modal" type="button">⚙ 分平台窗口与频率</button>
+            <button class="btn btn-sm btn-primary" id="btn-save-cfg">保存规则</button>
+          </div>
+        </div>
+
+        <div class="deck-box fx">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:14px;">FxTwitter 免费 X 深读 / 增速复查</strong>
+            <span class="badge purple">$0.00 · 免登录</span>
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;line-height:1.5;">
+            Glasser 负责全网搜出刚冒头的海外 X 爆帖；粘贴任意 X 帖子或长文链接，用 FxTwitter <strong>0 成本</strong>拉取实时浏览/收藏、X Articles 标题摘要，并自动对比上次快照计算增量流速。
+          </p>
+          <label class="field-label">X 推文 / X Articles 链接</label>
+          <div style="display:flex;gap:7px;">
+            <input class="text-input" id="fx-url-input" placeholder="https://x.com/username/status/..." />
+            <button class="btn btn-purple" id="btn-fx-fetch">免费深读</button>
+          </div>
+          <div style="margin-top:10px;font-size:11.5px;color:var(--text-muted);">
+            提示：下方任意 X 爆款卡片也内置「⚡ FxTwitter 复查」按钮，6 小时后点一下免费看增速。
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="pill-group" id="filter-tier-group">
+          <button class="filter-pill active" data-tier="qualified">🎯 有效窗口+已起量</button>
+          <button class="filter-pill" data-tier="in_window">⏱ 仅有效生命周期内</button>
+          <button class="filter-pill" data-tier="all">全部(含超窗)</button>
+          <button class="filter-pill" data-tier="new">✨ 仅看 NEW</button>
+          <button class="filter-pill" data-tier="viral">🔥 爆款黑马</button>
+          <button class="filter-pill" data-tier="hot">🚀 起量+爆款</button>
+        </div>
+        <div class="pill-group" id="filter-plat-group"></div>
+        <div class="pill-group">
+          <span class="badge blue" id="filter-count-badge">显示 0 条</span>
+          <select class="select-input" id="sort-select" style="padding:5px 10px;font-size:12px;width:auto;">
+            <option value="score">按黑马爆率分</option>
+            <option value="views">按浏览量</option>
+            <option value="likes">按点赞/赞同数</option>
+            <option value="reach">按破圈倍率</option>
+            <option value="newest">按最新发布</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="radar-grid" id="radar-feed"></div>
+    </section>
+
+    <!-- TAB 2: POPOST BENCHMARKS -->
+    <section id="tab-benchmarks" class="hidden">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">14 PLATFORMS · POPOST LINK PARSE & VIDEO DESCRIBE</div>
+          <h1 class="page-title">爆款对标与一键拆解</h1>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">粘贴任意平台爆款链接，直接调用本机 popost 解析拆解</div>
+            <div class="card-sub">也可直接在「爆款监控雷达」卡片上点击「🎬 popost 解析拆解」无缝转入这里</div>
+          </div>
+          <span class="badge green">支持 14 平台视频 & 图文</span>
+        </div>
+        <div class="parse-row">
+          <input class="text-input" id="parse-url" style="flex:2;min-width:240px;" placeholder="粘贴 X / TikTok / YouTube / Instagram / Reddit / 抖音 / 小红书 链接…" />
+          <input class="text-input" id="parse-note" style="flex:1;min-width:160px;" placeholder="拆解角度备注（选填）" />
+          <button class="btn btn-primary" id="btn-parse-link">一键 popost 解析 (~6 积分)</button>
+        </div>
+      </div>
+
+      <div id="benchmarks-list"></div>
+    </section>
+
+    <!-- TAB 3: FULL WORKFLOW PIPELINE -->
+    <section id="tab-pipeline" class="hidden">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">TOPIC → EVALUATION → POPOST REMAKE → PUBLISH</div>
+          <h1 class="page-title">选题 → 深度测评 → 拆解复刻全链路</h1>
+        </div>
+        <div class="head-actions">
+          <select class="select-input" id="pipeline-acc-filter" style="width:auto;padding:7px 10px;font-size:12.5px;">
+            <option value="all">全部账号</option>
+          </select>
+          <button class="btn btn-primary" id="btn-new-task">+ 新建内容选题</button>
+        </div>
+      </div>
+      <div class="funnel-bar" id="pipeline-funnel"></div>
+      <div class="kanban" id="kanban-board"></div>
+    </section>
+
+    <!-- TAB 4: ACCOUNTS & DUAL LEDGER -->
+    <section id="tab-accounts" class="hidden">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">CREATOR ACCOUNTS & TRANSPARENT COST LEDGER</div>
+          <h1 class="page-title">创作者账号管理 & 真实花费双账本</h1>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-primary" id="btn-new-acc">+ 新增运营账号</button>
+        </div>
+      </div>
+
+      <div class="acc-grid" id="accounts-grid"></div>
+
+      <div class="ledger-grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Glasser 数据监控实付账本（USD）</div>
+              <div class="card-sub">每一次巡检的供应商、接口、命中条数、精确花费与官方 Run 溯源</div>
+            </div>
+            <span class="badge green mono" id="ledger-glasser-total">$0.00000</span>
+          </div>
+          <table class="ledger-table">
+            <thead>
+              <tr><th>时间</th><th>平台 / 关键词</th><th>条数</th><th>溯源</th><th style="text-align:right;">实付 USD</th></tr>
+            </thead>
+            <tbody id="glasser-ledger-body"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">popost 解析与拆解账本（积分）</div>
+              <div class="card-sub">按需调用，解析过的爆款自动复用于「我的灵感」</div>
+            </div>
+            <span class="badge blue mono" id="ledger-popost-total">0 积分</span>
+          </div>
+          <table class="ledger-table">
+            <thead><tr><th style="width:98px;">日期</th><th>消耗项</th><th style="width:60px;text-align:right;">积分</th></tr></thead>
+            <tbody id="popost-ledger-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-bg" id="modal-bg">
+    <div class="modal" id="modal-box"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

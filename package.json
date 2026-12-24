@@ -1,0 +1,14 @@
+{
+  "name": "viral-radar-studio",
+  "version": "1.0.0",
+  "description": "One-Person Viral Content Workbench + Zero-Risk Multi-Platform Auto Viral Radar (Antigravity + Glasser + FxTwitter + popost)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "radar:once": "node scripts/radar-cron.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

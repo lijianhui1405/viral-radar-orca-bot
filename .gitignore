@@ -1,0 +1,11 @@
+# Local runtime data & private credentials (never commit)
+data/
+.env
+.env.*
+!.env.example
+
+# OS / editor / logs
+.DS_Store
+*.log
+node_modules/
+tmp/
