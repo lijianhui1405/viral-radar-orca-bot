@@ -83,7 +83,7 @@
 
     /* Main */
     .main {
-      margin-left: 244px; flex: 1; padding: 26px 34px 56px; max-width: 1360px; width: 100%;
+      margin-left: 244px; flex: 1; min-width: 0; padding: 26px 28px 56px; max-width: 1360px; width: calc(100% - 244px);
     }
     .page-head {
       display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; gap: 16px; flex-wrap: wrap;
@@ -250,6 +250,15 @@
     .acc-stat-lbl { font-size: 10.5px; color: var(--text-muted); }
     .acc-stat-val { font-family: var(--mono); font-size: 13px; font-weight: 700; margin-top: 2px; }
     .acc-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--border-soft); }
+    .health-box { padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: #f8fafc; display: flex; flex-direction: column; gap: 6px; }
+    .health-box.h-green { background: #f0fdf4; border-color: #bbf7d0; }
+    .health-box.h-amber { background: #fffbeb; border-color: #fde68a; }
+    .health-box.h-red { background: #fef2f2; border-color: #fecaca; }
+    .health-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .h-chip { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+    .h-chip.pass { border-color: #bbf7d0; color: var(--green); }
+    .h-chip.warn { border-color: #fde68a; color: var(--amber); }
+    .h-chip.risk { border-color: #fecaca; color: var(--red); }
     .ledger-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
     .ledger-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .ledger-table th, .ledger-table td { padding: 8px 9px; border-bottom: 1px solid var(--border-soft); text-align: left; }
@@ -271,9 +280,141 @@
     .mono { font-family: var(--mono); }
     .empty-state { padding: 36px 20px; text-align: center; color: var(--text-muted); background: var(--bg-subtle); border-radius: 10px; border: 1px dashed var(--border); grid-column: 1 / -1; }
 
+    /* Playground */
+    .pg-grid { display: grid; grid-template-columns: 1.22fr 0.78fr; gap: 14px; margin-bottom: 16px; align-items: start; }
+    .pg-config-grid { display: grid; grid-template-columns: 1.25fr 1.15fr 0.9fr auto; gap: 8px; align-items: end; margin-bottom: 12px; }
+    .pg-mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pg-mode-btn {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: #fff;
+      color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .pg-mode-btn.active { background: var(--blue-bg); border-color: #a8c7fa; color: var(--blue); }
+    .pg-presets { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 11px; }
+    .pg-chip {
+      padding: 4px 9px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-subtle);
+      color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: var(--mono);
+    }
+    .pg-chip:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-bg); }
+    .pg-chip.c-purple { background: #faf5ff; border-color: #e9d5ff; color: var(--purple); }
+    .pg-chip.c-green { background: #f0fdf4; border-color: #bbf7d0; color: var(--green); }
+    .pg-chip.c-amber { background: #fffbeb; border-color: #fde68a; color: var(--amber); }
+    .pg-output {
+      margin-top: 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .pg-output-head {
+      padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--border-soft);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px;
+    }
+    .pg-output-body {
+      padding: 12px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+      max-height: 300px; overflow-y: auto; color: var(--text);
+    }
+    .pg-console {
+      background: #0d1117; color: #e6edf3; border-radius: 9px; padding: 12px 13px;
+      font-family: var(--mono); font-size: 12px; line-height: 1.55; max-height: 290px;
+      overflow-y: auto; white-space: pre-wrap; word-break: break-word; border: 1px solid #30363d;
+    }
+    .pg-quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px; }
+    .pg-img-wrap { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .pg-img-wrap img { max-width: 240px; border-radius: 8px; border: 1px solid var(--border); }
+
+    /* X Algorithm Monitor & Growth Advisor */
+    .algo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 14px; margin-bottom: 16px; align-items: start; }
+    .algo-grid > .card, .topic-card, .diag-card, .algo-repo-box, .mix-pill, .lever-card { min-width: 0; }
+    .algo-repo-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; }
+    .algo-repo-box {
+      padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-subtle);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .algo-repo-box.primary { background: linear-gradient(180deg, #f8fbff 0%, #fff 100%); border-color: #d2e3fc; }
+    .algo-subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .algo-subtab {
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border); background: #fff;
+      color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .algo-subtab.active { background: var(--blue-bg); border-color: #a8c7fa; color: var(--blue); }
+    .algo-weight-list { display: flex; flex-direction: column; gap: 7px; max-height: 455px; overflow-y: auto; padding-right: 2px; }
+    .algo-weight-row {
+      padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-soft); background: #fff;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .algo-weight-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .algo-bar-track { height: 6px; border-radius: 999px; background: #edf0f4; overflow: hidden; }
+    .algo-bar-fill { height: 100%; border-radius: 999px; background: var(--blue); }
+    .algo-bar-fill.neg { background: var(--red); }
+    .algo-bar-fill.dwell { background: var(--purple); }
+    .algo-bar-fill.gate { background: var(--green); }
+    .algo-note-box {
+      margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: var(--amber-bg);
+      border: 1px solid #fde293; color: #7c4700; font-size: 11.5px; line-height: 1.5;
+    }
+    .algo-commit-item {
+      padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-soft); background: var(--bg-subtle);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 12px;
+    }
+    .diag-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; }
+    .diag-card {
+      padding: 10px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-subtle);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .diag-card.st-opportunity { background: #f0fdf4; border-color: #bbf7d0; }
+    .diag-card.st-gap, .diag-card.st-warn { background: #fffbeb; border-color: #fde68a; }
+    .diag-card.st-good { background: #f8fbff; border-color: #d2e3fc; }
+    .lever-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .lever-card {
+      padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border-soft); background: #fff;
+      border-left: 3.5px solid var(--blue);
+    }
+    .lever-card .badge { white-space: normal; word-break: break-word; line-height: 1.35; }
+    .table-scroll { width: 100%; overflow-x: auto; }
+    .mix-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+    .mix-pill {
+      padding: 8px 9px; border-radius: 8px; background: var(--bg-subtle); border: 1px solid var(--border-soft);
+      font-size: 11.5px;
+    }
+    .topic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .topic-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 15px 16px;
+      display: flex; flex-direction: column; gap: 9px; border-left: 4px solid var(--blue);
+    }
+    .topic-card.is-new { border-left-color: var(--green); }
+    .topic-card.is-upgrade { border-left-color: var(--amber); }
+    .topic-bp {
+      background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 8px;
+      padding: 9px 11px; font-size: 12px; line-height: 1.55; display: flex; flex-direction: column; gap: 5px;
+    }
+    .topic-bp div b { color: var(--text); }
+    .ai-brief-body {
+      padding: 13px 15px; border-radius: 9px; background: var(--bg-subtle); border: 1px solid var(--border);
+      font-size: 13px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; max-height: 420px; overflow-y: auto;
+    }
+    .pb-themes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .pb-theme-box {
+      padding: 10px 12px; border-radius: 9px; border: 1px solid #d2e3fc;
+      background: linear-gradient(180deg, #f8fbff 0%, #fff 100%); min-width: 0;
+    }
+    .pb-5-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-bottom: 10px; }
+    .pb-card {
+      padding: 10px 11px; border-radius: 9px; border: 1px solid var(--border); background: #fff;
+      cursor: pointer; transition: all 0.13s; display: flex; flex-direction: column; gap: 5px; min-width: 0;
+    }
+    .pb-card:hover { border-color: #a8c7fa; background: #f8fbff; }
+    .pb-card.active { border-color: var(--blue); background: var(--blue-bg); box-shadow: 0 0 0 2px rgba(26,115,232,0.12); }
+    .pb-openers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pb-opener-chip {
+      padding: 4px 9px; border-radius: 7px; border: 1px dashed #a8c7fa; background: #fff;
+      color: #174ea6; font-size: 11.5px; cursor: pointer; text-align: left;
+    }
+    .pb-opener-chip:hover { background: var(--blue-bg); border-style: solid; }
+
+    @media (max-width: 1240px) {
+      .algo-grid { grid-template-columns: 1fr; }
+      .pb-5-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     @media (max-width: 1180px) {
-      .kpi-grid, .kanban { grid-template-columns: repeat(2, 1fr); }
-      .deck-grid, .radar-grid, .ledger-grid, .acc-grid, .bm-layout { grid-template-columns: 1fr; }
+      .kpi-grid, .kanban, .mix-grid, .pb-themes-grid, .pb-5-grid { grid-template-columns: repeat(2, 1fr); }
+      .deck-grid, .radar-grid, .ledger-grid, .acc-grid, .bm-layout, .pg-grid, .pg-config-grid, .algo-repo-row, .diag-grid, .topic-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -291,6 +432,9 @@
       <button class="nav-btn active" data-tab="radar">
         <span>爆款监控雷达</span><span class="nav-pill" id="pill-radar">0</span>
       </button>
+      <button class="nav-btn" data-tab="xstrategy">
+        <span>📡 X 算法监控 & 涨流</span><span class="nav-pill" id="pill-xalgo">—</span>
+      </button>
       <button class="nav-btn" data-tab="benchmarks">
         <span>爆款对标与拆解</span><span class="nav-pill" id="pill-bm">0</span>
       </button>
@@ -300,9 +444,19 @@
       <button class="nav-btn" data-tab="accounts">
         <span>账号管理 & 双账本</span><span class="nav-pill" id="pill-acc">0</span>
       </button>
+      <button class="nav-btn" data-tab="playground">
+        <span>🧪 Playground 联调台</span><span class="nav-pill" id="pill-pg">0</span>
+      </button>
     </nav>
 
     <div class="sidebar-foot">
+      <div class="stat-box">
+        <div class="stat-box-label">
+          <span>聚合 API 网关</span>
+          <button class="sync-link" onclick="switchTab('playground')">联调 ↗</button>
+        </div>
+        <div class="stat-box-val" id="sb-gateway-status" style="font-size:13.5px;color:var(--blue);">ZenMux · 待配置 Key</div>
+      </div>
       <div class="stat-box">
         <div class="stat-box-label">
           <span>Glasser 雷达累计实付</span>
@@ -355,7 +509,7 @@
         <div class="kpi">
           <div class="kpi-label">定时自动监控状态</div>
           <div class="kpi-num" id="kpi-sched-status" style="font-size:18px;">手动待命</div>
-          <div class="kpi-sub" id="kpi-sched-sub">预算上限 $0.05 / 次 · 零账号风控</div>
+          <div class="kpi-sub" id="kpi-sched-sub">预算上限 $1.00 / 次 · 零账号风控</div>
         </div>
       </div>
 
@@ -366,7 +520,7 @@
             <strong style="font-size:14px;">多平台监控规则（Glasser 服务端代查 · 零 Cookie）</strong>
             <span class="badge blue" id="cli-status-badge">检测本机模式…</span>
           </div>
-          <label class="field-label">监控赛道关键词（逗号分隔，建议 1–3 个核心词控制预算）</label>
+          <label class="field-label">监控赛道关键词（逗号分隔，可按需配置多个细分赛道词灵活扩容 · <a href="https://link.glasser.ai/GeekCatX1228" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none;">通过专属链接注册领 $1 免费 credits ↗</a>）</label>
           <input class="text-input" id="cfg-keywords" placeholder="例如：AI Agent, Claude Code, AI video" />
 
           <label class="field-label" style="margin-top:9px;">监控平台开关（勾选用于下次巡检；筛选下方列表请点下方平台分类 Tab）</label>
@@ -377,7 +531,7 @@
               <input type="checkbox" id="cfg-sched-on" /> 开启分平台智能定时巡检
             </label>
             <span style="font-size:12px;color:var(--text-muted);">单次预算上限 $</span>
-            <input class="text-input mono" id="cfg-max-usd" style="width:74px;padding:5px 8px;font-size:12px;" value="0.05" />
+            <input class="text-input mono" id="cfg-max-usd" style="width:74px;padding:5px 8px;font-size:12px;" value="1.00" />
             <button class="btn btn-sm" id="btn-lifecycle-modal" type="button">⚙ 分平台窗口与频率</button>
             <button class="btn btn-sm btn-primary" id="btn-save-cfg">保存规则</button>
           </div>
@@ -426,6 +580,197 @@
       </div>
 
       <div class="radar-grid" id="radar-feed"></div>
+    </section>
+
+    <!-- TAB 1B: X ALGORITHM MONITOR & GROWTH ADVISOR -->
+    <section id="tab-xstrategy" class="hidden">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">X ALGORITHM MONITOR · XAI-ORG/X-ALGORITHM × ACCOUNT × EXCLUSIVE X RADAR</div>
+          <h1 class="page-title">X 核心算法监控 & 流量涨粉参谋</h1>
+        </div>
+        <div class="head-actions">
+          <select class="select-input" id="xalgo-acc-select" style="width:auto;padding:7px 10px;font-size:12.5px;"></select>
+          <button class="btn" id="btn-xalgo-scan-x">⚡ 仅扫 X 爆款 (x+长文)</button>
+          <button class="btn btn-purple" id="btn-xalgo-ai-brief">🧠 ZenMux AI 深度推演</button>
+          <button class="btn btn-primary" id="btn-xalgo-sync">🔄 同步 X 算法仓 ($0)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">X 核心算法主仓 (xai-org/x-algorithm)</div>
+          <div class="kpi-num" id="xalgo-kpi-repo" style="font-size:18px;color:var(--blue);">待同步</div>
+          <div class="kpi-sub" id="xalgo-kpi-repo-sub">点击右上角 $0 实时拉取 param.rs 与提交</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">目标 X 账号算法位势</div>
+          <div class="kpi-num" id="xalgo-kpi-acc" style="font-size:18px;">—</div>
+          <div class="kpi-sub" id="xalgo-kpi-acc-sub">对照 ColdStart 50k 红线与近期藏赞比</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">X 专属爆款监控池 (短帖 / 长文)</div>
+          <div class="kpi-num" id="xalgo-kpi-radar" style="font-size:18px;color:var(--green);">0 条</div>
+          <div class="kpi-sub" id="xalgo-kpi-radar-sub">等待加载 X 样本分布</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">结合算法的高潜爆款选题</div>
+          <div class="kpi-num" id="xalgo-kpi-topics" style="font-size:18px;color:var(--purple);">0 条</div>
+          <div class="kpi-sub" id="xalgo-kpi-topics-sub">新爆款机会 / 流水线草稿优化</div>
+        </div>
+      </div>
+
+      <div id="xalgo-alerts-box" class="hidden"></div>
+
+      <div class="algo-grid">
+        <!-- Left: Live Open-Source X Algorithm Repo Monitor -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🧬 X 公开核心算法仓库实时监控</div>
+              <div class="card-sub" id="xalgo-sync-meta">直连 GitHub 解析 Rust 生产参数 (home-mixer/params/param.rs + vm-ranker/params.rs)</div>
+            </div>
+            <label style="font-size:11.5px;color:var(--text-muted);display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="xalgo-auto-sync" checked /> 每 6h 自动同步
+            </label>
+          </div>
+
+          <div class="algo-repo-row" id="xalgo-repos-box"></div>
+
+          <div class="algo-subtabs" id="xalgo-subtabs">
+            <button type="button" class="algo-subtab active" data-sub="weights">⚖️ 正向 & 停留权重</button>
+            <button type="button" class="algo-subtab" data-sub="guards">🚧 负向惩罚 & 门禁</button>
+            <button type="button" class="algo-subtab" data-sub="commits">📝 近期提交 & 改动文件</button>
+            <button type="button" class="algo-subtab" data-sub="updates">📌 官方更新日志</button>
+          </div>
+
+          <div id="xalgo-subtab-body"></div>
+
+          <div class="algo-note-box" id="xalgo-prob-note"></div>
+        </div>
+
+        <!-- Right: Account × X Radar Traffic Growth Deduction -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🎯 X 账号算法诊断 × X 专属监控涨流推演</div>
+              <div class="card-sub" id="xalgo-deduct-sub">结合账号健康度、近期 X 爆款各形态表现与算法参数推演“发什么能涨流”</div>
+            </div>
+            <span class="badge green" id="xalgo-coldstart-badge">冷启资格测算中</span>
+          </div>
+
+          <div class="diag-grid" id="xalgo-diag-grid"></div>
+
+          <div style="margin-bottom:12px;">
+            <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">📊 本工作台 X 专属监控：各内容形态真实流量表现</div>
+            <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>内容形态</th>
+                  <th style="text-align:right;">样本</th>
+                  <th style="text-align:right;">中位浏览</th>
+                  <th style="text-align:right;">藏赞比</th>
+                  <th style="text-align:right;">破圈倍率</th>
+                </tr>
+              </thead>
+              <tbody id="xalgo-format-tbody"></tbody>
+            </table>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">🚀 推演结论：发什么内容最能提高 X 流量</div>
+            <div class="mix-grid" id="xalgo-mix-grid"></div>
+            <div class="lever-list" id="xalgo-levers-list"></div>
+            <div style="margin-top:9px;padding:8px 10px;border-radius:8px;background:var(--blue-bg);border:1px solid #d2e3fc;font-size:12px;color:#174ea6;" id="xalgo-cadence-rule"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional ZenMux AI Deep Deduction Panel -->
+      <div class="card" id="xalgo-ai-card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">🧠 ZenMux AI 深度涨流推演 & 72h 发文作战表</div>
+            <div class="card-sub" id="xalgo-ai-meta">调用工作台已配置的 ZenMux 聚合 API，把最新算法权重 + 账号基线 + 爆款雷达融合成可直接执行的周度策略</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <select class="select-input hidden" id="xalgo-brief-select" style="width:auto;padding:5px 9px;font-size:12px;"></select>
+            <button type="button" class="btn btn-sm" id="btn-xalgo-copy-brief">复制推演内容</button>
+            <button type="button" class="btn btn-sm btn-purple" id="btn-xalgo-run-brief-inline">✨ 立即生成 / 刷新 AI 推演</button>
+          </div>
+        </div>
+        <div class="ai-brief-body" id="xalgo-ai-body">尚未生成 AI 深度推演。点击右上角「🧠 ZenMux AI 深度推演」即可结合实时 xai-org/x-algorithm 参数与当前 X 爆款选题输出定制化 72 小时涨流排期，或在下方任意爆款选题卡上点击「✨ AI 生成算法成稿」。</div>
+      </div>
+
+      <!-- My Personalized X Viral Playbook (Leaf 5 Playbooks × @GeekCatX 57-Article Surrender Themes × X Radar Remix) -->
+      <div class="card" id="xalgo-playbook-card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">🔥 我的 X 爆款规律库（Leaf 5 大二创打法 × 57 篇臣服母题 × X 检索二创）</div>
+            <div class="card-sub">融合 @leaf_sanren 流量自救 5 打法 + 你历史 57 篇真实高藏母题 + X 核心算法权重；点任意打法卡片即可按打法筛选下方 X 检索爆款并一键二创</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <a class="btn btn-sm" href="https://x.com/leaf_sanren/status/2136819183732260882" target="_blank">参考原方法 ↗</a>
+            <button type="button" class="btn btn-sm" id="btn-xalgo-clear-pb">显示全部打法</button>
+          </div>
+        </div>
+        <div class="pb-themes-grid" id="xalgo-surrender-themes"></div>
+        <div class="pb-5-grid" id="xalgo-playbooks-grid"></div>
+        <div style="padding:9px 11px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-soft);font-size:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>✨ 可直接复用的冠军开头句式（零复刻羞耻，点击复制）：</strong>
+            <span style="font-size:11px;color:var(--text-muted);">低迷期保底：Write in Public 三问（近3天在忙啥 / 有人问过吗 / 有结果截图吗）</span>
+          </div>
+          <div class="pb-openers" id="xalgo-winning-openers"></div>
+        </div>
+      </div>
+
+      <!-- Viral Topic Creation Suggestions -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">💡 结合爆款选题的 X 二创建议（已自动匹配五大打法与算法杠杆）</div>
+            <div class="card-sub">每张选题卡均已绑定推荐打法、臣服母题、首屏钩子与一楼交付，支持切换打法 1–5 直接用 ZenMux 生成对应二创成稿</div>
+          </div>
+          <div class="pill-group" id="xalgo-topic-filters">
+            <button type="button" class="filter-pill active" data-tf="all">全部建议</button>
+            <button type="button" class="filter-pill" data-tf="surrender">🎯 命中臣服母题</button>
+            <button type="button" class="filter-pill" data-tf="new">🆕 未入库新机会</button>
+            <button type="button" class="filter-pill" data-tf="upgrade">🔧 已有草稿优化</button>
+            <button type="button" class="filter-pill" data-tf="video">🎬 视频/开源实测</button>
+            <button type="button" class="filter-pill" data-tf="article">📝 X 长文机会</button>
+          </div>
+        </div>
+        <div class="topic-grid" id="xalgo-topics-grid"></div>
+      </div>
+
+      <!-- Dedicated X Radar Top 20 Table -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">📡 X 专属爆款监控明细 Top 20（短帖 48h + X Articles 7 天）</div>
+            <div class="card-sub">聚焦 X 站内真实高收藏、高破圈与高回复信号，点击即可 FxTwitter 0 成本复查实时增速</div>
+          </div>
+          <span class="badge blue mono" id="xalgo-xlist-badge">0 条</span>
+        </div>
+        <div class="table-scroll">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th style="width:72px;">适配分</th>
+              <th style="width:94px;">形态 / 语种</th>
+              <th>爆款内容与作者</th>
+              <th style="text-align:right;">浏览 / 赞 / 藏</th>
+              <th style="text-align:right;">藏赞比 / 破圈</th>
+              <th style="width:130px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="xalgo-xlist-tbody"></tbody>
+        </table>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2: POPOST BENCHMARKS -->
@@ -517,6 +862,216 @@
             <tbody id="popost-ledger-body"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+    <!-- TAB 5: PLAYGROUND (POPOST + ZENMUX AGGREGATOR API) -->
+    <section id="tab-playground" class="hidden">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">INTEGRATED TEST PLAYGROUND · POPOST CLI × ZENMUX ONE API</div>
+          <h1 class="page-title">工作台 Playground · 聚合 API & popost 整体联调</h1>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="btn-pg-fetch-models">🔄 拉取实时 /models</button>
+          <button class="btn btn-green" id="btn-pg-dual-run">🔗 popost × 聚合 API 联合测试</button>
+          <button class="btn" id="btn-pg-clear-history">清空日志</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">聚合 API 网关</div>
+          <div class="kpi-num" id="pg-kpi-gw" style="font-size:18px;color:var(--blue);">ZenMux 聚合 API</div>
+          <div class="kpi-sub mono" id="pg-kpi-url">https://zenmux.ai/api/v1</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Key 凭证状态（截图自动脱敏）</div>
+          <div class="kpi-num" id="pg-kpi-key" style="font-size:17px;">待配置</div>
+          <div class="kpi-sub" id="pg-kpi-models">支持 200+ 模型 · 点击拉取实时列表</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">popost 本机联调引擎</div>
+          <div class="kpi-num" id="pg-kpi-popost" style="font-size:18px;color:var(--green);">就绪</div>
+          <div class="kpi-sub" id="pg-kpi-popost-sub">支持 14 平台解析、分镜拆解与本机渲染</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">整体联调记录 / 圣诞返利护栏</div>
+          <div class="kpi-num" id="pg-kpi-runs" style="font-size:18px;">0 次测试</div>
+          <div class="kpi-sub">Spend $1, Get $1 Back · 先报名 · 截止 2027/01/07 UTC</div>
+        </div>
+      </div>
+
+      <div class="pg-grid">
+        <!-- Left: Aggregator API (ZenMux / OpenAI Compatible) -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">⚡ 聚合 API 联调台（默认 ZenMux · OpenAI 兼容）</div>
+              <div class="card-sub">One API. Whole workflow. — 同一把 Key 与 PAYG 余额直测文本、编程、生图与视频端点</div>
+            </div>
+            <span class="badge blue" id="pg-gw-badge">One API</span>
+          </div>
+
+          <div class="pg-config-grid">
+            <div>
+              <label class="field-label">聚合 API Base URL</label>
+              <input class="text-input mono" id="pg-base-url" value="https://zenmux.ai/api/v1" placeholder="https://zenmux.ai/api/v1" style="font-size:12px;" />
+            </div>
+            <div>
+              <label class="field-label">API Key（自动脱敏存储，留空沿用已存）</label>
+              <input class="text-input mono" id="pg-api-key" type="password" placeholder="sk-zm-...（已保存则无需重填）" style="font-size:12px;" />
+            </div>
+            <div>
+              <label class="field-label">指定供应商 Provider（选填）</label>
+              <input class="text-input mono" id="pg-provider" placeholder="留空默认路由" style="font-size:12px;" />
+            </div>
+            <div>
+              <button class="btn btn-primary" id="btn-pg-save-cfg" type="button">保存网关</button>
+            </div>
+          </div>
+
+          <div class="pg-mode-tabs" id="pg-mode-tabs">
+            <button type="button" class="pg-mode-btn active" data-mode="chat">💬 对话 / 代码 / 脚本</button>
+            <button type="button" class="pg-mode-btn" data-mode="image">🖼 图像生成 (/images)</button>
+            <button type="button" class="pg-mode-btn" data-mode="raw">🔧 自定义端点 (含视频 / Responses)</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.5fr 0.7fr 0.8fr;gap:8px;margin-bottom:8px;" id="pg-chat-params">
+            <div>
+              <label class="field-label">模型 ID（点下方活动主力模型快选，或从 /models 补全）</label>
+              <input class="text-input mono" id="pg-model" list="pg-models-datalist" value="openai/gpt-6.3-astra" placeholder="如 openai/gpt-6.3-astra" style="font-size:12.5px;" />
+              <datalist id="pg-models-datalist"></datalist>
+            </div>
+            <div id="pg-temp-wrap">
+              <label class="field-label">Temperature</label>
+              <input class="text-input mono" id="pg-temp" type="number" step="0.1" min="0" max="2" value="0.7" style="font-size:12.5px;" />
+            </div>
+            <div id="pg-maxtok-wrap">
+              <label class="field-label">Max Tokens</label>
+              <input class="text-input mono" id="pg-max-tokens" type="number" step="128" min="64" max="16384" value="1024" style="font-size:12.5px;" />
+            </div>
+            <div id="pg-img-size-wrap" class="hidden">
+              <label class="field-label">生图尺寸 Size</label>
+              <select class="select-input mono" id="pg-img-size" style="font-size:12.5px;">
+                <option value="1024x1024">1024x1024</option>
+                <option value="1536x1024">1536x1024 (横版)</option>
+                <option value="1024x1536">1024x1536 (竖版)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="pg-raw-params" class="hidden" style="display:grid;grid-template-columns:110px 1fr;gap:8px;margin-bottom:8px;">
+            <div>
+              <label class="field-label">HTTP 方法</label>
+              <select class="select-input mono" id="pg-raw-method" style="font-size:12.5px;">
+                <option value="POST">POST</option>
+                <option value="GET">GET</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">端点路径（拼在 Base URL 后，如 /chat/completions 或 /videos/generations）</label>
+              <input class="text-input mono" id="pg-raw-path" value="/chat/completions" style="font-size:12.5px;" />
+            </div>
+          </div>
+
+          <div class="pg-presets" id="pg-presets-box"></div>
+
+          <div id="pg-sys-wrap" style="margin-bottom:8px;">
+            <label class="field-label">System Prompt（选填）</label>
+            <input class="text-input" id="pg-system" value="你是「一人爆款工作台」的 AI 副驾，回答直接、硬核、不讲废话，给出可执行结果。" />
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px;flex-wrap:wrap;">
+              <label class="field-label" style="margin:0;" id="pg-prompt-label">测试 Prompt（或自定义端点 JSON Body）</label>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" data-tpl="coding">💻 代码/Agent 测速</button>
+                <button type="button" class="btn btn-sm" data-tpl="script">✍️ 爆款脚本改写</button>
+                <button type="button" class="btn btn-sm" data-tpl="image">🎨 封面生图 Prompt</button>
+              </div>
+            </div>
+            <textarea class="text-input" id="pg-prompt" rows="4" style="font-family:var(--sans);line-height:1.55;" placeholder="输入测试指令，验证聚合 API 连通性、速度与输出质量…">用 5 行以内的要点，把「AI 编程做 Demo + 跨模型生成宣传视频」拆成一套一人工作台可执行链路，并给 1 句高钩子 X 推文开头。</textarea>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:11.5px;color:var(--text-muted);">提示：活动返利需先在 zenmux.ai/christmas-2026 报名，并核对指定模型及供应商</span>
+            <button type="button" class="btn btn-primary" id="btn-pg-run-gw">▶ 发送到聚合 API 测试</button>
+          </div>
+
+          <div class="pg-output">
+            <div class="pg-output-head">
+              <strong id="pg-gw-res-title">聚合 API 返回结果</strong>
+              <span class="mono" id="pg-gw-res-meta" style="color:var(--text-muted);">等待发起测试…</span>
+            </div>
+            <div class="pg-output-body" id="pg-gw-res-body">填好 ZenMux API Key（或配置 ZENMUX_API_KEY 环境变量）后，点上方「▶ 发送到聚合 API 测试」即可查看实时响应、耗时与 Token 统计。</div>
+          </div>
+        </div>
+
+        <!-- Right: popost CLI Playground & Benchmark Bridge -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head" style="flex-wrap:nowrap;">
+            <div>
+              <div class="card-title">🎬 popost 联调区（本机 CLI 直连）</div>
+              <div class="card-sub">自检账户/平台/环境，或解析爆款喂给左侧聚合 API</div>
+            </div>
+            <span class="badge green">popost CLI</span>
+          </div>
+
+          <label class="field-label">0 积分安全自检（随时可点）</label>
+          <div class="pg-quick-grid">
+            <button type="button" class="btn btn-sm" data-pop-act="account">👤 查账户与积分余额</button>
+            <button type="button" class="btn btn-sm" data-pop-act="platforms">🌐 查 14 平台支持列表</button>
+            <button type="button" class="btn btn-sm" data-pop-act="doctor">🩺 本机渲染环境体检</button>
+            <button type="button" class="btn btn-sm" data-pop-act="quote_link">💰 查链接解析报价</button>
+          </div>
+
+          <div style="padding:11px 12px;border-radius:9px;background:var(--bg-subtle);border:1px solid var(--border-soft);margin-bottom:12px;">
+            <label class="field-label">实测 popost 链接解析（消耗约 6 积分，自动入库对标）</label>
+            <div style="display:flex;gap:6px;">
+              <input class="text-input" id="pg-pop-url" placeholder="粘贴抖音 / 小红书 / X / TikTok 链接…" style="font-size:12.5px;" />
+              <button type="button" class="btn btn-sm btn-primary" id="btn-pg-pop-parse">解析实测</button>
+            </div>
+          </div>
+
+          <div style="padding:11px 12px;border-radius:9px;background:var(--blue-bg);border:1px solid #d2e3fc;margin-bottom:12px;">
+            <label class="field-label" style="color:var(--blue);">🔗 联动已有 popost 对标 → 喂给左侧聚合 API 改写/拆解</label>
+            <select class="select-input" id="pg-bm-select" style="font-size:12.5px;margin-bottom:8px;"></select>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btn-pg-inject-bm">⬅ 注入对标到左侧 Prompt</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-pg-dual-run-side">⚡ 一键双引擎联调</button>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <label class="field-label" style="margin:0;">popost 终端实时输出</label>
+            <span class="mono" id="pg-pop-meta" style="font-size:11px;color:var(--text-muted);">等待指令…</span>
+          </div>
+          <div class="pg-console" id="pg-pop-console">$ popost --profile antigravity ready
+点击上方任意按钮即可测试 popost CLI，结果会实时打印在这里并写入下方双引擎测试日志。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">📜 整体测试日志（聚合 API + popost 双引擎实测留痕）</div>
+            <div class="card-sub">所有 API Key 均已脱敏处理，可直接截图分享工作台联调效果</div>
+          </div>
+          <span class="badge mono" id="pg-history-count">0 条记录</span>
+        </div>
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th style="width:110px;">时间</th>
+              <th style="width:96px;">引擎</th>
+              <th style="width:180px;">模型 / 动作</th>
+              <th style="width:86px;">状态</th>
+              <th style="width:96px;">耗时 / Token</th>
+              <th>返回摘要</th>
+            </tr>
+          </thead>
+          <tbody id="pg-history-body"></tbody>
+        </table>
       </div>
     </section>
   </main>

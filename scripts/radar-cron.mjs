@@ -39,7 +39,7 @@ async function main() {
   }
 
   const estUsd = estimateScanUsd(platforms, keywords);
-  const maxUsd = radar.config.schedule?.maxUsdPerRun || '0.05';
+  const maxUsd = radar.config.schedule?.maxUsdPerRun || '1.00';
 
   if (Number(estUsd) > Number(maxUsd)) {
     console.error(`[ABORT] 预估花费 $${estUsd} 超出安全上限 $${maxUsd}`);
