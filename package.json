@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.mjs",
     "radar:once": "node scripts/radar-cron.mjs",
+    "bot": "node scripts/bot-cli.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "engines": {

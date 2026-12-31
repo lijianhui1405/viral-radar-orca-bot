@@ -1,4 +1,15 @@
-# 一人爆款工作台 2.1 · 自动爆款监控雷达 (`viral-radar-studio`)
+# 一人爆款工作台 · Orca Bot X 自动发布版 (`viral-radar-orca-bot`)
+
+> 基于 [gnipbao/viral-radar-studio](https://github.com/gnipbao/viral-radar-studio) 改造的 **Orca Bot + X 官方 API v2 发布闭环版本**（纯 Node.js 22+ 零外部依赖）。
+>
+> **新增能力**（详见 [docs/ORCA-X-BOT.md](docs/ORCA-X-BOT.md)）：
+> - **统一 Orca Bot CLI**（`npm run bot -- ...`）：支持 X 增量巡检、`$0` FxTwitter 深读与二创打法匹配、X 算法源码同步、账号体检与对话式关键词热维护；
+> - **X 官方 API v2 发布模块**（`lib/x-publisher.mjs`）：原生 OAuth 1.0a / OAuth 2.0，强制走「草稿创建 → Dry-Run 预览 → `--confirm` 确认发布」三段护栏，支持**主帖 + 一楼交付物自动串推**与防重发审计；
+> - **外置数据目录**（`VIRAL_RADAR_DATA_DIR`）：适配 Orca 多 Git worktree 并发维护，运行态数据不随分支切换丢失。
+
+---
+
+## 原项目核心架构（`viral-radar-studio` 2.1）
 
 > **零 Cookie · 不登录任何社媒主号 · 零 npm 外部依赖（Node.js 22+ 原生直跑）**
 >

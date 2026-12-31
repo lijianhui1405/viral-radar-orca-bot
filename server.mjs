@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createStore } from './lib/store.mjs';
+import { createStore, resolveDataDir } from './lib/store.mjs';
 import { addUsdStrings, computeViralMetrics, mergeRadarSnapshot, radarToCsv } from './lib/scoring.mjs';
 import { fetchFxTweet, fetchFxUser } from './lib/fxtwitter.mjs';
 import { evaluateXAccountHealth } from './lib/account-health.mjs';
@@ -30,7 +30,7 @@ import { buildXGrowthReport, buildZenMuxStrategyPrompt } from './lib/x-growth-en
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4330);
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = resolveDataDir(path.join(__dirname, 'data'));
 const IMPORTS_DIR = path.join(DATA_DIR, 'imports');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 

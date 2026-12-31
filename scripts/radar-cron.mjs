@@ -5,7 +5,7 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createStore } from '../lib/store.mjs';
+import { createStore, resolveDataDir } from '../lib/store.mjs';
 import { addUsdStrings, formatCompact, mergeRadarSnapshot } from '../lib/scoring.mjs';
 import {
   PLATFORM_CATALOG,
@@ -16,7 +16,7 @@ import {
 } from '../lib/glasser-adapter.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const store = createStore(path.join(__dirname, '..', 'data'));
+const store = createStore(resolveDataDir(path.join(__dirname, '..', 'data')));
 
 async function main() {
   const dueOnly = process.argv.includes('--due-only');
